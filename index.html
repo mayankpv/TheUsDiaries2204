@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>For You ❤️</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="hearts" aria-hidden="true"></div>
+
+  <main class="app">
+    <section id="welcomeScreen" class="card welcome-card">
+      <div class="heart-logo">♥</div>
+      <h1>Hey you! 💕</h1>
+      <p>Before we continue...</p>
+      <button id="enterBtn" class="primary-btn">Enter ❤️</button>
+    </section>
+
+    <section id="questionScreen" class="card hidden">
+      <div class="emoji">🥺</div>
+      <h1>How much angry are you?</h1>
+      <p class="subtitle">Be honest... I can handle it 😭❤️</p>
+
+      <div class="options">
+        <button class="choice-btn small" data-choice="thodu">Thodu 😌</button>
+        <button class="choice-btn medium" data-choice="ok">Ok ok 😤</button>
+        <button class="choice-btn high" data-choice="high">Bhut jyada 😡</button>
+      </div>
+    </section>
+
+    <section id="responseScreen" class="card hidden">
+      <div id="responseEmoji" class="big-emoji">🥰</div>
+      <h1 id="responseTitle"></h1>
+      <p id="responseText" class="response-text"></p>
+      <button id="backBtn" class="secondary-btn">Ask me again ❤️</button>
+    </section>
+
+    <section id="apologyScreen" class="card hidden apology-card">
+      <div class="crying-scene" aria-hidden="true">
+        <div class="tear t1">💧</div>
+        <div class="tear t2">💧</div>
+        <div class="cry-face">😭</div>
+        <div class="broken-hearts">💔 💔 💔</div>
+      </div>
+
+      <h1>Maaf krdo na..... 🥺</h1>
+      <p class="subtitle">Please... please... please... ❤️</p>
+
+      <div id="apologyActions" class="apology-actions">
+        <button id="yesBtn" class="primary-btn">Ok maaf kiya ❤️</button>
+        <button id="noBtn" class="no-btn">Nahi 😤</button>
+      </div>
+
+      <p id="noHint" class="tiny-text">Try clicking "Nahi" if you dare 😏</p>
+    </section>
+
+    <section id="happyScreen" class="card hidden">
+      <div class="celebration" aria-hidden="true">
+        <div class="sparkles">✨ 💕 ✨</div>
+        <div class="happy-face">🥰</div>
+        <div class="sparkles">💖 ✨ 💖</div>
+      </div>
+      <h1>Yayyyyy! 🥹❤️</h1>
+      <p class="response-text">I knew you had a soft heart. 😌</p>
+      <p class="love-line">Ab gussa khatam? Promise? 🤞❤️</p>
+      <button id="restartBtn" class="primary-btn">Start Again 💕</button>
+    </section>
+  </main>
+
+  <div id="nameModal" class="modal hidden">
+    <div class="modal-box">
+      <div class="modal-heart">💗</div>
+      <h2>Who are you?</h2>
+      <p>Tell me your name first...</p>
+      <input id="nameInput" type="text" placeholder="Enter your name" autocomplete="off" />
+      <button id="nameSubmit" class="primary-btn">Continue ❤️</button>
+      <p id="nameError" class="error"></p>
+    </div>
+  </div>
+
+  <div id="confetti" class="confetti" aria-hidden="true"></div>
+  <script src="script.js"></script>
+</body>
+</html>
