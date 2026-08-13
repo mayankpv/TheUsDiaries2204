@@ -1,147 +1,115 @@
-const welcomeScreen = document.getElementById("welcomeScreen");
-const questionScreen = document.getElementById("questionScreen");
-const responseScreen = document.getElementById("responseScreen");
-const apologyScreen = document.getElementById("apologyScreen");
-const happyScreen = document.getElementById("happyScreen");
+const $=id=>document.getElementById(id);
+const screens=["intro","name","anger","reaction","danger","bribe","letter","smile","success"];
+const allowed=["pragya","jaan","dusky"];
+let runCount=0;
 
-const nameModal = document.getElementById("nameModal");
-const nameInput = document.getElementById("nameInput");
-const nameSubmit = document.getElementById("nameSubmit");
-const nameError = document.getElementById("nameError");
-
-const responseEmoji = document.getElementById("responseEmoji");
-const responseTitle = document.getElementById("responseTitle");
-const responseText = document.getElementById("responseText");
-
-const noBtn = document.getElementById("noBtn");
-const yesBtn = document.getElementById("yesBtn");
-const noHint = document.getElementById("noHint");
-const confetti = document.getElementById("confetti");
-
-const allowedNames = ["pragya", "jaan", "dusky"];
-
-function showOnly(screen) {
-  [welcomeScreen, questionScreen, responseScreen, apologyScreen, happyScreen]
-    .forEach(el => el.classList.add("hidden"));
-  screen.classList.remove("hidden");
+function show(id){
+  screens.forEach(x=>$(x).classList.add("hidden"));
+  $(id).classList.remove("hidden");
+  const n=Math.max(1,screens.indexOf(id)+1);
+  $("progressBar").style.width=`${Math.min(100,n/screens.length*100)}%`;
+  window.scrollTo({top:0,behavior:"smooth"});
 }
 
-document.getElementById("enterBtn").addEventListener("click", () => {
-  nameModal.classList.remove("hidden");
-  nameInput.focus();
-});
+$("obviousBtn").onclick=()=>{toast("I knew it 😌❤️");show("name")};
+$("maybeBtn").onclick=()=>{
+  $("introReply").textContent="Hmm... suspicious. Let me verify your identity 😤❤️";
+  $("mascot").textContent="🧐";
+  setTimeout(()=>show("name"),900);
+};
 
-function checkName() {
-  const name = nameInput.value.trim().toLowerCase();
+function checkName(){
+  const n=$("nameInput").value.trim().toLowerCase();
+  if(allowed.includes(n)){toast("Access granted. Welcome, special person 💗");show("anger");}
+  else{$("nameError").textContent="Nope 😤 This tiny website is only for someone special ❤️";$("nameInput").select()}
+}
+$("nameBtn").onclick=checkName;
+$("nameInput").addEventListener("keydown",e=>{if(e.key==="Enter")checkName()});
 
-  if (allowedNames.includes(name)) {
-    nameModal.classList.add("hidden");
-    showOnly(questionScreen);
-    nameInput.value = "";
-    nameError.textContent = "";
-  } else {
-    nameError.textContent = "Hmm... this website is only for someone special ❤️";
-    nameInput.select();
+document.querySelectorAll(".anger-card").forEach(b=>b.onclick=()=>{
+  const level=b.dataset.level;
+  if(level==="high"){show("danger");resetNo();return}
+  if(level==="low"){
+    $("reactionEmoji").textContent="🥰";
+    $("reactionTitle").textContent="Bas thodu sa? 😌❤️";
+    $("reactionText").innerHTML="Awww... toh ek choti si smile toh banti hai.<br>Gussa officially <b>10% allowed</b> hai. 😂💕";
+  }else{
+    $("reactionEmoji").textContent="🥺👉👈";
+    $("reactionTitle").textContent="Ok ok... samajh gaya! 😭";
+    $("reactionText").innerHTML="Sorry! Ab manaane ki duty meri.<br>Ek virtual hug, ek cute smile aur <b>zero arguments.</b> 🤗❤️";
   }
+  show("reaction");
+});
+$("reactionNext").onclick=()=>show("letter");
+
+const runMessages=[
+  "Arey please 🥺",
+  "Ek chance toh do 😭",
+  "Dekho main pair pakadne wala hoon 😭",
+  "Tum mujhe maaf nahi karogi? 🥺",
+  "Okay okay... I'll keep running 😭",
+  "Bas karo yaar 😭 mujhe pakad hi nahi pa rahi ho 😂",
+  "Last warning: please maan jao ❤️"
+];
+
+function moveNo(){
+  runCount++;
+  const w=$("noBtn").offsetWidth||110,h=$("noBtn").offsetHeight||50;
+  const x=18+Math.random()*Math.max(20,innerWidth-w-36);
+  const y=70+Math.random()*Math.max(20,innerHeight-h-100);
+  $("noBtn").style.left=x+"px";
+  $("noBtn").style.top=y+"px";
+  $("noBtn").style.transform=`rotate(${Math.random()*14-7}deg)`;
+  $("runMessage").textContent=runMessages[Math.min(runCount-1,runMessages.length-1)];
 }
+["mouseenter","pointerdown","touchstart"].forEach(ev=>$("noBtn").addEventListener(ev,e=>{e.preventDefault();moveNo()},{passive:false}));
+$("forgiveBtn").onclick=()=>{show("bribe");runCount=0};
 
-nameSubmit.addEventListener("click", checkName);
-
-nameInput.addEventListener("keydown", (event) => {
-  if (event.key === "Enter") checkName();
-});
-
-document.querySelectorAll(".choice-btn").forEach(button => {
-  button.addEventListener("click", () => {
-    const choice = button.dataset.choice;
-
-    if (choice === "thodu") {
-      responseEmoji.textContent = "🥰";
-      responseTitle.textContent = "Bas thodu sa? 😌❤️";
-      responseText.textContent =
-        "Awww... toh ek choti si smile toh banti hai. Gussa officially 10% allowed hai. 😂💕";
-      showOnly(responseScreen);
-    }
-
-    if (choice === "ok") {
-      responseEmoji.textContent = "🥺👉👈";
-      responseTitle.textContent = "Ok ok... samajh gaya! 😭";
-      responseText.textContent =
-        "Sorry! Ab manaane ki duty meri. Ek virtual hug, ek cute smile aur zero arguments. 🤗❤️";
-      showOnly(responseScreen);
-    }
-
-    if (choice === "high") {
-      showOnly(apologyScreen);
-      resetNoButton();
-    }
-  });
-});
-
-document.getElementById("backBtn").addEventListener("click", () => {
-  showOnly(questionScreen);
-});
-
-function moveNoButton() {
-  const padding = 18;
-  const btnWidth = noBtn.offsetWidth || 100;
-  const btnHeight = noBtn.offsetHeight || 48;
-
-  const maxX = Math.max(padding, window.innerWidth - btnWidth - padding);
-  const maxY = Math.max(padding, window.innerHeight - btnHeight - padding);
-
-  const x = Math.random() * (maxX - padding) + padding;
-  const y = Math.random() * (maxY - padding) + padding;
-
-  noBtn.style.left = `${x}px`;
-  noBtn.style.top = `${y}px`;
-  noBtn.style.transform = `rotate(${Math.random() * 12 - 6}deg)`;
-
-  noHint.textContent = "Hehe 😏 Try again... you can't catch it!";
+function resetNo(){
+  $("noBtn").style.left="50%";$("noBtn").style.top="auto";$("noBtn").style.bottom="32%";$("noBtn").style.transform="translateX(80px)";
+  $("runMessage").textContent='Try clicking “Nahi” if you dare 😏';
 }
+window.addEventListener("resize",()=>{if(!$("danger").classList.contains("hidden"))resetNo()});
 
-["mouseenter", "pointerdown", "touchstart"].forEach(eventName => {
-  noBtn.addEventListener(eventName, (event) => {
-    event.preventDefault();
-    moveNoButton();
-  }, { passive: false });
+document.querySelectorAll("[data-bribe]").forEach(b=>b.onclick=()=>{
+  const v=b.dataset.bribe;
+  const messages={
+    "🍫":"Chocolate bribe accepted... maybe. 🍫😌",
+    "🌹":"Flowers? Okay, that's actually cute. 🌹🥺",
+    "🤗":"One tight hug coming right up. 🤗❤️",
+    "🍕":"Favourite food? Now we're talking. 🍕😂",
+    "🎬":"Movie + snacks + no fighting. Deal? 🎬💕"
+  };
+  $("bribeReply").textContent=messages[v];
+  $("bribeForgive").classList.remove("hidden");
 });
+$("bribeForgive").onclick=()=>show("letter");
 
-function resetNoButton() {
-  noBtn.style.left = "50%";
-  noBtn.style.top = "auto";
-  noBtn.style.bottom = "35%";
-  noBtn.style.transform = "translateX(85px)";
-  noHint.textContent = 'Try clicking "Nahi" if you dare 😏';
+$("openLetter").onclick=()=>{
+  $("letterText").classList.remove("hidden");
+  $("openLetter").classList.add("hidden");
+  setTimeout(()=>$("smileQuestion").classList.remove("hidden"),600);
+};
+$("smileQuestion").onclick=()=>show("smile");
+
+$("yesSmile").onclick=()=>{show("success");confetti()};
+$("noSmile").onclick=()=>{
+  $("smileReply").textContent="Liar. 😌 Try again... I know that smile is hiding somewhere ❤️";
+  $("mascot").textContent="🥺";
+  toast("Come on... just one tiny smile 🥺");
+};
+$("restart").onclick=()=>show("intro");
+
+function toast(t){
+  const el=$("toast");el.textContent=t;el.classList.add("show");
+  setTimeout(()=>el.classList.remove("show"),2200);
 }
-
-yesBtn.addEventListener("click", () => {
-  showOnly(happyScreen);
-  createConfetti();
-});
-
-document.getElementById("restartBtn").addEventListener("click", () => {
-  showOnly(questionScreen);
-});
-
-function createConfetti() {
-  confetti.innerHTML = "";
-  const symbols = ["❤️", "💕", "💖", "✨", "🥰", "💗"];
-
-  for (let i = 0; i < 55; i++) {
-    const span = document.createElement("span");
-    span.textContent = symbols[Math.floor(Math.random() * symbols.length)];
-    span.style.left = `${Math.random() * 100}%`;
-    span.style.animationDelay = `${Math.random() * .8}s`;
-    span.style.fontSize = `${14 + Math.random() * 18}px`;
-    confetti.appendChild(span);
+function confetti(){
+  const box=$("confetti");box.innerHTML="";
+  const icons=["❤️","💕","💖","✨","🥰","🌹","💗","💫"];
+  for(let i=0;i<65;i++){
+    const x=document.createElement("i");x.textContent=icons[Math.floor(Math.random()*icons.length)];
+    x.style.left=Math.random()*100+"%";x.style.animationDelay=Math.random()*.9+"s";x.style.fontSize=14+Math.random()*20+"px";box.appendChild(x);
   }
-
-  setTimeout(() => {
-    confetti.innerHTML = "";
-  }, 3500);
+  setTimeout(()=>box.innerHTML="",3600);
 }
-
-window.addEventListener("resize", () => {
-  if (!apologyScreen.classList.contains("hidden")) resetNoButton();
-});
